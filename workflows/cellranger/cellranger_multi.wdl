@@ -349,8 +349,12 @@ task run_cellranger_multi {
             if (not has_ocm) and (not has_hto) and (not has_cmo) and (not has_flex):
                 raise Exception("Cannot locate OCM, HTO, CMO, or Flex sample file!")
 
+        if version.parse(cr_version) >= version.parse('11.0.0'):
+            cmd_head = ['cellranger', 'count']
+        else:
+            cmd_head = ['cellranger', 'multi']
         mem_size = re.findall(r"\d+", "~{memory}")[0]
-        call_args = ['cellranger', 'multi', '--id=results', '--csv=multi.csv', '--jobmode=local', '--localcores=~{num_cpu}', '--localmem='+mem_size]
+        call_args = cmd_head + ['--id=results', '--csv=multi.csv', '--jobmode=local', '--localcores=~{num_cpu}', '--localmem='+mem_size]
         print(' '.join(call_args))
         check_call(call_args)
         CODE
